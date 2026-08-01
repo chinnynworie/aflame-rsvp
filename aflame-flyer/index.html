@@ -284,29 +284,50 @@ resetBtn.addEventListener('click', () => {
   photoInput.value = '';
   draw();
 });
+downloadBtn.addEventListener('click', async () => {
+  canvas.toBlob(async (blob) => {
+    const fileName = 'AFLAME-3.0-I-Will-Be-Attending.png';
+    const file = new File([blob], fileName, { type: 'image/png' });
 
-downloadBtn.addEventListener('click', () => {
-  const dataUrl = canvas.toDataURL('image/png');
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    // Try native share sheet first (works great on most phones)
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: 'AFLAME 3.0',
+          text: 'I will be attending AFLAME 3.0!'
+        });
+        return;
+      } catch (err) {
+        // user cancelled share — no action needed
+        return;
+      }
+    }
 
-  if (isMobile) {
-    // Mobile browsers often block auto-download — open image so user can save it manually
+    // Fallback: desktop download
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (!isMobile) {
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      return;
+    }
+
+    // Last-resort fallback: open in new tab with instructions
+    const dataUrl = canvas.toDataURL('image/png');
     const newTab = window.open();
     if (newTab) {
       newTab.document.write(
-        '<html><head><title>Your Flyer</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;">' +
-        '<img src="' + dataUrl + '" style="max-width:100%;height:auto;display:block;">' +
+        '<html><head><title>Your Flyer</title></head><body style="margin:0;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;color:white;">' +
+        '<p style="margin-bottom:12px;">Press and hold the image below, then tap "Save Image"</p>' +
+        '<img src="' + dataUrl + '" style="max-width:95%;height:auto;display:block;">' +
         '</body></html>'
       );
     } else {
-      alert('Please allow pop-ups, or press and hold the flyer image to save it.');
+      alert('Please allow pop-ups to save your flyer.');
     }
-  } else {
-    const link = document.createElement('a');
-    link.download = 'AFLAME-3.0-I-Will-Be-Attending.png';
-    link.href = dataUrl;
-    link.click();
-  }
+  }, 'image/png');
 });
 </script>
 </body>
