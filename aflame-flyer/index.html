@@ -160,7 +160,7 @@
 
   <div class="actions">
     <button class="btn btn--reset" id="resetBtn">Change Photo</button>
-    <button class="btn btn--download" id="downloadBtn" disabled>Download Flyer</button>
+    <button class="btn btn--download" id="downloadBtn" disabled>Save Flyer</button>
   </div>
 
   <p class="footer-note">Victory Youth Fellowship International &middot; Christ Victory Life Church International</p>
@@ -286,10 +286,27 @@ resetBtn.addEventListener('click', () => {
 });
 
 downloadBtn.addEventListener('click', () => {
-  const link = document.createElement('a');
-  link.download = 'AFLAME-3.0-I-Will-Be-Attending.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  const dataUrl = canvas.toDataURL('image/png');
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  if (isMobile) {
+    // Mobile browsers often block auto-download — open image so user can save it manually
+    const newTab = window.open();
+    if (newTab) {
+      newTab.document.write(
+        '<html><head><title>Your Flyer</title></head><body style="margin:0;background:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;">' +
+        '<img src="' + dataUrl + '" style="max-width:100%;height:auto;display:block;">' +
+        '</body></html>'
+      );
+    } else {
+      alert('Please allow pop-ups, or press and hold the flyer image to save it.');
+    }
+  } else {
+    const link = document.createElement('a');
+    link.download = 'AFLAME-3.0-I-Will-Be-Attending.png';
+    link.href = dataUrl;
+    link.click();
+  }
 });
 </script>
 </body>
